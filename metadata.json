@@ -1,0 +1,6 @@
+{
+  "name": "Portal Access",
+  "description": "Student and Admin Portal for Maths, English, Adab, custom subjects, and announcements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

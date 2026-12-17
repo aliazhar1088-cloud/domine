@@ -1,0 +1,279 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'aliazhar1088@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.email, 200) &&
+        data.createdAt == request.time;
+    }
+
+    function isValidPortalSettings(data) {
+      return data.keys().hasAll(['id', 'displayName', 'hiddenSubjects', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'displayName', 'adminKey', 'roleTitle', 'phone', 'bio', 'profileUpdatedAt', 'passwordUpdatedAt', 'hiddenSubjects', 'siteCustomizationSummary', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isBoundedString(data.displayName, 80) &&
+        (!data.keys().hasAny(['adminKey']) || isBoundedString(data.adminKey, 128)) &&
+        (!data.keys().hasAny(['roleTitle']) || isBoundedString(data.roleTitle, 60)) &&
+        (!data.keys().hasAny(['phone']) || isBoundedString(data.phone, 30)) &&
+        (!data.keys().hasAny(['bio']) || isBoundedString(data.bio, 240)) &&
+        (!data.keys().hasAny(['profileUpdatedAt']) || isBoundedString(data.profileUpdatedAt, 80)) &&
+        (!data.keys().hasAny(['passwordUpdatedAt']) || isBoundedString(data.passwordUpdatedAt, 80)) &&
+        (!data.keys().hasAny(['siteCustomizationSummary']) || isBoundedString(data.siteCustomizationSummary, 50000)) &&
+        data.hiddenSubjects is map &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMathsUnit(data) {
+      return data.keys().hasAll(['id', 'order', 'unitLabel', 'title', 'category', 'tag', 'summary', 'notes', 'photoCount', 'questionCount', 'hidden', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'unitLabel', 'title', 'category', 'tag', 'summary', 'notes', 'photoCount', 'questionCount', 'hidden', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        isBoundedString(data.unitLabel, 120) &&
+        isBoundedString(data.title, 200) &&
+        isBoundedString(data.category, 100) &&
+        isBoundedString(data.tag, 100) &&
+        isBoundedString(data.summary, 1000) &&
+        isBoundedString(data.notes, 50000) &&
+        data.photoCount is number && data.photoCount >= 0 &&
+        data.questionCount is number && data.questionCount >= 0 &&
+        data.hidden is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidEnglishChapter(data) {
+      return data.keys().hasAll(['id', 'order', 'chapterLabel', 'title', 'tag', 'summary', 'notes', 'wordCount', 'phraseCount', 'hidden', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'chapterLabel', 'title', 'tag', 'summary', 'notes', 'wordCount', 'phraseCount', 'hidden', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        isBoundedString(data.chapterLabel, 120) &&
+        isBoundedString(data.title, 200) &&
+        isBoundedString(data.tag, 100) &&
+        isBoundedString(data.summary, 1000) &&
+        isBoundedString(data.notes, 50000) &&
+        data.wordCount is number && data.wordCount >= 0 &&
+        data.phraseCount is number && data.phraseCount >= 0 &&
+        data.hidden is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdabChapter(data) {
+      return data.keys().hasAll(['id', 'order', 'chapterNumber', 'chapterLabel', 'title', 'summary', 'pageCount', 'hidden', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'chapterNumber', 'chapterLabel', 'title', 'summary', 'pageCount', 'hidden', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        data.chapterNumber is number && data.chapterNumber >= 1 &&
+        isBoundedString(data.chapterLabel, 120) &&
+        isBoundedString(data.title, 200) &&
+        isBoundedString(data.summary, 1000) &&
+        data.pageCount is number && data.pageCount >= 0 &&
+        data.hidden is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidCustomSubject(data) {
+      return data.keys().hasAll(['id', 'order', 'name', 'sectionCount', 'sectionsSummary', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'name', 'sectionCount', 'sectionsSummary', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        isBoundedString(data.name, 160) &&
+        data.sectionCount is number && data.sectionCount >= 0 &&
+        isBoundedString(data.sectionsSummary, 20000) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdmissionProfile(data) {
+      return data.keys().hasAll(['id', 'order', 'admissionNo', 'studentName', 'className', 'phone', 'bio', 'profileUpdatedAt', 'passwordUpdatedAt', 'allowMessage', 'kusruthiMarks', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'admissionNo', 'password', 'studentName', 'className', 'phone', 'bio', 'profileUpdatedAt', 'passwordUpdatedAt', 'allowMessage', 'kusruthiMarks', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        isBoundedString(data.admissionNo, 80) &&
+        (!data.keys().hasAny(['password']) || isBoundedString(data.password, 128)) &&
+        isBoundedString(data.studentName, 100) &&
+        isBoundedString(data.className, 80) &&
+        isBoundedString(data.phone, 40) &&
+        isBoundedString(data.bio, 300) &&
+        isBoundedString(data.profileUpdatedAt, 80) &&
+        isBoundedString(data.passwordUpdatedAt, 80) &&
+        data.allowMessage is bool &&
+        data.kusruthiMarks is number && data.kusruthiMarks >= 0 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdminMessage(data) {
+      return data.keys().hasAll(['id', 'order', 'title', 'body', 'time', 'audience', 'targetAdmissionNo', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'title', 'body', 'time', 'audience', 'targetAdmissionNo', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        isBoundedString(data.title, 200) &&
+        isBoundedString(data.body, 5000) &&
+        isBoundedString(data.time, 80) &&
+        (data.audience == 'all' || data.audience == 'own') &&
+        isBoundedString(data.targetAdmissionNo, 80) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidStudentMessage(data) {
+      return data.keys().hasAll(['id', 'order', 'admissionNo', 'studentName', 'title', 'body', 'time', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'admissionNo', 'studentName', 'title', 'body', 'time', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        isBoundedString(data.admissionNo, 80) &&
+        isBoundedString(data.studentName, 100) &&
+        isBoundedString(data.title, 200) &&
+        isBoundedString(data.body, 5000) &&
+        isBoundedString(data.time, 80) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidKusruthiQuestion(data) {
+      return data.keys().hasAll(['id', 'order', 'question', 'expectedAnswer', 'assignedToAdmissionNo', 'status', 'submittedAnswer', 'answeredAt', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'order', 'question', 'expectedAnswer', 'assignedToAdmissionNo', 'status', 'submittedAnswer', 'answeredAt', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.order is number && data.order >= 0 &&
+        isBoundedString(data.question, 1000) &&
+        isBoundedString(data.expectedAnswer, 500) &&
+        isBoundedString(data.assignedToAdmissionNo, 80) &&
+        (data.status == 'active' || data.status == 'correct' || data.status == 'wrong') &&
+        isBoundedString(data.submittedAnswer, 600) &&
+        isBoundedString(data.answeredAt, 80) &&
+        isBoundedString(data.createdAt, 80) &&
+        data.updatedAt == request.time;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming());
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email']);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /portal_settings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId) && isAdmin() && isValidPortalSettings(incoming());
+      allow update: if isValidId(settingId) && isAdmin() && isValidPortalSettings(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'adminKey', 'roleTitle', 'phone', 'bio', 'profileUpdatedAt', 'passwordUpdatedAt', 'hiddenSubjects', 'siteCustomizationSummary', 'updatedAt']);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /maths_units/{unitId} {
+      allow get: if isValidId(unitId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(unitId) && isAdmin() && isValidMathsUnit(incoming());
+      allow update: if isValidId(unitId) && isAdmin() && isValidMathsUnit(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'unitLabel', 'title', 'category', 'tag', 'summary', 'notes', 'photoCount', 'questionCount', 'hidden', 'updatedAt']);
+      allow delete: if isValidId(unitId) && isAdmin();
+    }
+
+    match /english_chapters/{chapterId} {
+      allow get: if isValidId(chapterId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(chapterId) && isAdmin() && isValidEnglishChapter(incoming());
+      allow update: if isValidId(chapterId) && isAdmin() && isValidEnglishChapter(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'chapterLabel', 'title', 'tag', 'summary', 'notes', 'wordCount', 'phraseCount', 'hidden', 'updatedAt']);
+      allow delete: if isValidId(chapterId) && isAdmin();
+    }
+
+    match /adab_chapters/{chapterId} {
+      allow get: if isValidId(chapterId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(chapterId) && isAdmin() && isValidAdabChapter(incoming());
+      allow update: if isValidId(chapterId) && isAdmin() && isValidAdabChapter(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'chapterNumber', 'chapterLabel', 'title', 'summary', 'pageCount', 'hidden', 'updatedAt']);
+      allow delete: if isValidId(chapterId) && isAdmin();
+    }
+
+    match /custom_subjects/{subjectId} {
+      allow get: if isValidId(subjectId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(subjectId) && isAdmin() && isValidCustomSubject(incoming());
+      allow update: if isValidId(subjectId) && isAdmin() && isValidCustomSubject(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'name', 'sectionCount', 'sectionsSummary', 'updatedAt']);
+      allow delete: if isValidId(subjectId) && isAdmin();
+    }
+
+    match /portal_admissions/{admissionId} {
+      allow get: if isValidId(admissionId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(admissionId) && isAdmin() && isValidAdmissionProfile(incoming());
+      allow update: if isValidId(admissionId) && isAdmin() && isValidAdmissionProfile(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'admissionNo', 'password', 'studentName', 'className', 'phone', 'bio', 'profileUpdatedAt', 'passwordUpdatedAt', 'allowMessage', 'kusruthiMarks', 'updatedAt']);
+      allow delete: if isValidId(admissionId) && isAdmin();
+    }
+
+    match /admin_messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isAdmin() && isValidAdminMessage(incoming());
+      allow update: if isValidId(messageId) && isAdmin() && isValidAdminMessage(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'title', 'body', 'time', 'audience', 'targetAdmissionNo', 'updatedAt']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /student_messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isAdmin() && isValidStudentMessage(incoming());
+      allow update: if isValidId(messageId) && isAdmin() && isValidStudentMessage(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'admissionNo', 'studentName', 'title', 'body', 'time', 'updatedAt']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /kusruthi_questions/{questionId} {
+      allow get: if isValidId(questionId) && isAdmin();
+      allow list: if isAdmin();
+    allow create: if isValidId(questionId) && isAdmin() && isValidKusruthiQuestion(incoming());
+      allow update: if isValidId(questionId) && isAdmin() && isValidKusruthiQuestion(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['order', 'question', 'expectedAnswer', 'assignedToAdmissionNo', 'status', 'submittedAnswer', 'answeredAt', 'createdAt', 'updatedAt']);
+      allow delete: if isValidId(questionId) && isAdmin();
+    }
+  }
+}

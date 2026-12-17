@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PortalSettings": {
+      "title": "PortalSettings",
+      "description": "Portal configuration, visibility flags, and admin profile metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "adminKey": { "type": "string", "maxLength": 128 },
+        "roleTitle": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "profileUpdatedAt": { "type": "string", "maxLength": 80 },
+        "passwordUpdatedAt": { "type": "string", "maxLength": 80 },
+        "hiddenSubjects": { "type": "object" },
+        "siteCustomizationSummary": { "type": "string", "maxLength": 50000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "displayName", "hiddenSubjects", "updatedAt"]
+    },
+    "MathsUnitRecord": {
+      "title": "MathsUnitRecord",
+      "description": "Mathematics study unit synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "unitLabel": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "tag": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 50000 },
+        "photoCount": { "type": "number" },
+        "questionCount": { "type": "number" },
+        "hidden": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "unitLabel", "title", "category", "tag", "summary", "notes", "photoCount", "questionCount", "hidden", "updatedAt"]
+    },
+    "EnglishChapterRecord": {
+      "title": "EnglishChapterRecord",
+      "description": "English chapter content synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "chapterLabel": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 200 },
+        "tag": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 50000 },
+        "wordCount": { "type": "number" },
+        "phraseCount": { "type": "number" },
+        "hidden": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "chapterLabel", "title", "tag", "summary", "notes", "wordCount", "phraseCount", "hidden", "updatedAt"]
+    },
+    "AdabChapterRecord": {
+      "title": "AdabChapterRecord",
+      "description": "Adab chapter record synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "chapterNumber": { "type": "number" },
+        "chapterLabel": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "pageCount": { "type": "number" },
+        "hidden": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "chapterNumber", "chapterLabel", "title", "summary", "pageCount", "hidden", "updatedAt"]
+    },
+    "CustomSubjectRecord": {
+      "title": "CustomSubjectRecord",
+      "description": "Custom subject and chapter metadata synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "name": { "type": "string", "maxLength": 160 },
+        "sectionCount": { "type": "number" },
+        "sectionsSummary": { "type": "string", "maxLength": 20000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "name", "sectionCount", "sectionsSummary", "updatedAt"]
+    },
+    "AdmissionProfileRecord": {
+      "title": "AdmissionProfileRecord",
+      "description": "Registered admission profile and progress summary synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "admissionNo": { "type": "string", "maxLength": 80 },
+        "password": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "className": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "profileUpdatedAt": { "type": "string", "maxLength": 80 },
+        "passwordUpdatedAt": { "type": "string", "maxLength": 80 },
+        "allowMessage": { "type": "boolean" },
+        "kusruthiMarks": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "admissionNo", "studentName", "className", "phone", "bio", "profileUpdatedAt", "passwordUpdatedAt", "allowMessage", "kusruthiMarks", "updatedAt"]
+    },
+    "AdminMessageRecord": {
+      "title": "AdminMessageRecord",
+      "description": "Admin notice or targeted message synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "title": { "type": "string", "maxLength": 200 },
+        "body": { "type": "string", "maxLength": 5000 },
+        "time": { "type": "string", "maxLength": 80 },
+        "audience": { "type": "string", "enum": ["all", "own"] },
+        "targetAdmissionNo": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "title", "body", "time", "audience", "targetAdmissionNo", "updatedAt"]
+    },
+    "StudentMessageRecord": {
+      "title": "StudentMessageRecord",
+      "description": "Student message sent to Admin synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "admissionNo": { "type": "string", "maxLength": 80 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 200 },
+        "body": { "type": "string", "maxLength": 5000 },
+        "time": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "admissionNo", "studentName", "title", "body", "time", "updatedAt"]
+    },
+    "KusruthiQuestionRecord": {
+      "title": "KusruthiQuestionRecord",
+      "description": "MIND YOU LOGIC question record synced to secondary cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "order": { "type": "number" },
+        "question": { "type": "string", "maxLength": 1000 },
+        "expectedAnswer": { "type": "string", "maxLength": 500 },
+        "assignedToAdmissionNo": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "correct", "wrong"] },
+        "submittedAnswer": { "type": "string", "maxLength": 600 },
+        "answeredAt": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "order", "question", "expectedAnswer", "assignedToAdmissionNo", "status", "submittedAnswer", "answeredAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified administrator allowlist."
+    },
+    "/portal_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PortalSettings" },
+      "description": "Portal visibility and admin profile settings."
+    },
+    "/maths_units/{unitId}": {
+      "schema": { "$ref": "#/entities/MathsUnitRecord" },
+      "description": "Synced Maths unit records."
+    },
+    "/english_chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/EnglishChapterRecord" },
+      "description": "Synced English chapter records."
+    },
+    "/adab_chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/AdabChapterRecord" },
+      "description": "Synced Adab chapter records."
+    },
+    "/custom_subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/CustomSubjectRecord" },
+      "description": "Synced custom subject records."
+    },
+    "/portal_admissions/{admissionId}": {
+      "schema": { "$ref": "#/entities/AdmissionProfileRecord" },
+      "description": "Synced student admission & profile records (PII protected, admin-only)."
+    },
+    "/admin_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AdminMessageRecord" },
+      "description": "Synced admin broadcast and personal messages."
+    },
+    "/student_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/StudentMessageRecord" },
+      "description": "Synced student-to-admin messages."
+    },
+    "/kusruthi_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/KusruthiQuestionRecord" },
+      "description": "Synced MIND YOU LOGIC question and score records."
+    }
+  }
+}
