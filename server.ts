@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import express from 'express';
@@ -2846,6 +2847,8 @@ async function startServer() {
     }
   );
 
+  const server = http.createServer(app);
+
   if (IS_PRODUCTION) {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
@@ -2859,13 +2862,13 @@ async function startServer() {
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, ws: { server } },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   }
 
-  const server = app.listen(PORT, '0.0.0.0', () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`Study Portal server running on http://0.0.0.0:${PORT}`);
     // Attempt eager MongoDB connection & initial seed in background without blocking PORT bind
     void getStore().catch(() => {});
